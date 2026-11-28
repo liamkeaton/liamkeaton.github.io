@@ -1,4 +1,17 @@
-_site
-.sass-cache
-.jekyll-metadata
-.vscode
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment
+.env
+.env.*
+
+# editors / OS
+.vscode/
+.DS_Store

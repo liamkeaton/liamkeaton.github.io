@@ -1,0 +1,23 @@
+---
+import { formatDate, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  excerpts?: boolean;
+}
+const { posts, excerpts = true } = Astro.props;
+---
+
+<ul class="post-list">
+  {
+    posts.map((post) => (
+      <li>
+        <a href={`/writing/${post.id}/`}>
+          <span class="post-title">{post.data.title}</span>
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          {excerpts && <span class="excerpt">{post.data.excerpt}</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>

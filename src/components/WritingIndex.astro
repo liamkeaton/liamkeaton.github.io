@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from './PostList.astro';
+import TopicNav from './TopicNav.astro';
+import { getPosts, type Post } from '../lib/posts';
+import { TOPICS } from '../site';
+
+interface Props { tag?: string }
+const { tag } = Astro.props;
+
+const all = await getPosts();
+const counts: Record<string, number> = {};
+for (const p of all) for (const t of p.data.tags) counts[t] = (counts[t] ?? 0) + 1;
+
+const posts = tag ? all.filter((p) => p.data.tags.includes(tag)) : all;
+const byYear = new Map<number, Post[]>();
+for (const p of posts) {
+  const y = p.data.date.getUTCFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), p]);
+}
+const heading = tag ? TOPICS[tag] ?? tag : 'Writing';
+---
+
+<Base title={heading} description={`${heading} — posts by Liam Keaton.`}>
+  <div class="narrow page">
+    <h1>{heading}</h1>
+    <TopicNav current={tag} counts={counts} total={all.length} />
+    {
+      [...byYear].map(([year, list]) => (
+        <section class="year">
+          <h2>{year}</h2>
+          <PostList posts={list} />
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: clamp(1.5rem, 5vw, 3.5rem); }
+  h1 { font-size: var(--step-3); letter-spacing: -0.035em; }
+  .year + .year { margin-top: 2.5rem; }
+  .year h2 {
+    font-size: var(--step--1); color: var(--muted); font-weight: 600;
+    letter-spacing: 0.06em; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;
+  }
+</style>

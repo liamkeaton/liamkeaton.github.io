@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+  <div class="narrow notfound">
+    <p class="code">404</p>
+    <h1>This page has wandered off.</h1>
+    <p class="muted">It may have moved, or never existed. Try the <a href="/writing/">writing archive</a> or head <a href="/">home</a>.</p>
+  </div>
+</Base>
+
+<style>
+  .notfound { padding-block: clamp(3rem, 10vw, 7rem); text-align: center; }
+  .code {
+    font-size: clamp(4rem, 15vw, 8rem); font-weight: 800; line-height: 1; letter-spacing: -0.05em;
+    color: var(--accent); text-shadow: 0 0 40px color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  h1 { font-size: var(--step-2); margin-block: 1rem 0.75rem; }
+</style>

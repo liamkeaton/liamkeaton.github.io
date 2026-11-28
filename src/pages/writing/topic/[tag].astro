@@ -1,0 +1,11 @@
+---
+import WritingIndex from '../../../components/WritingIndex.astro';
+import { TOPICS } from '../../../site';
+
+export function getStaticPaths() {
+  return Object.keys(TOPICS).map((tag) => ({ params: { tag } }));
+}
+const { tag } = Astro.params;
+---
+
+<WritingIndex tag={tag} />

@@ -1,0 +1,27 @@
+---
+import { TOPICS } from '../site';
+interface Props { current?: string; counts: Record<string, number>; total: number }
+const { current, counts, total } = Astro.props;
+---
+
+<nav class="topics" aria-label="Topics">
+  <a href="/writing/" aria-current={!current ? 'page' : undefined}>All <span>{total}</span></a>
+  {
+    Object.entries(TOPICS).map(([tag, label]) => (
+      <a href={`/writing/topic/${tag}/`} aria-current={current === tag ? 'page' : undefined}>
+        {label} <span>{counts[tag] ?? 0}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.5rem 2.5rem; }
+  a {
+    padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; font-size: var(--step--1); font-weight: 500;
+  }
+  a:hover { color: var(--text); border-color: var(--muted); }
+  a[aria-current='page'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  span { opacity: 0.6; margin-left: 0.2rem; font-variant-numeric: tabular-nums; }
+</style>
