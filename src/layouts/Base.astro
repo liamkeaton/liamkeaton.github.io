@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/archivo/wdth.css';
 import '../styles/global.css';
 import { SITE } from '../site';
 
@@ -7,15 +8,16 @@ interface Props {
   description?: string;
   type?: 'website' | 'article';
   published?: Date;
+  overlayHeader?: boolean;
 }
 
-const { title, description = SITE.description, type = 'website', published } = Astro.props;
+const { title, description = SITE.description, type = 'website', published, overlayHeader = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — Technical leader & software engineer`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.jpg', Astro.site);
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/writing/', label: 'Writing' },
+  { href: '/writing/', label: 'Archive' },
   { href: SITE.cv, label: 'CV' },
 ];
 ---
@@ -31,8 +33,7 @@ const nav = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href={new URL('/feed.xml', Astro.site)} />
-    <meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121016" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0b0a10" />
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE.title} />
@@ -48,7 +49,7 @@ const nav = [
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class:list={["site-header", { over: overlayHeader }]}>
       <div class="wrap">
         <a class="brand" href="/">Liam Keaton<span>.</span></a>
         <nav aria-label="Main">

@@ -28,6 +28,7 @@ const { title, date, excerpt, tags } = post.data;
         {tags.map((t) => <a class="chip" href={`/writing/topic/${t}/`}>{TOPICS[t] ?? t}</a>)}
       </p>
       <h1>{title}</h1>
+      <p class="archive-note">From the archive: written in {date.getUTCFullYear()}.</p>
     </header>
     <div class="prose">
       <Content />
@@ -48,7 +49,8 @@ const { title, date, excerpt, tags } = post.data;
     color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums;
   }
   .meta .chip { margin-left: 0.25rem; }
-  h1 { font-size: var(--step-3); letter-spacing: -0.035em; margin-top: 0.75rem; }
+  h1 { font-size: var(--step-3); margin-top: 0.75rem; }
+  .archive-note { margin-top: 1.5rem; }
 
   .pager {
     display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
@@ -59,7 +61,7 @@ const { title, date, excerpt, tags } = post.data;
     border: 1px solid var(--border); border-radius: var(--radius);
     color: var(--text); text-decoration: none; font-weight: 600;
   }
-  .pager a:hover { border-color: var(--accent); }
+  .pager a:hover { border-color: var(--pink); }
   .pager span { color: var(--muted); font-size: var(--step--1); font-weight: 500; }
   .next { text-align: right; grid-column: 2; }
   @media (max-width: 30rem) {

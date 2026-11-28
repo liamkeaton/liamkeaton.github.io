@@ -1,111 +1,152 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import PostList from '../components/PostList.astro';
 import neon from '../assets/neon.jpg';
 import { getPosts } from '../lib/posts';
 import { SITE } from '../site';
 
 const posts = await getPosts();
-const tech = posts.filter((p) => !p.data.tags.includes('travel')).slice(0, 4);
-const travel = posts.filter((p) => p.data.tags.includes('travel'));
+const years = posts.map((p) => p.data.date.getUTCFullYear());
+const first = Math.min(...years);
+const last = Math.max(...years);
+
+// Drawn from the CV — edit freely.
+const work = [
+  {
+    title: 'Lead teams',
+    body: 'Technical leadership and line management: setting direction, shaping roadmaps and helping engineers do their best work.',
+  },
+  {
+    title: 'Build for the web',
+    body: 'JavaScript and Node day to day, with PHP, Python and Java when the job calls for them.',
+  },
+  {
+    title: 'Run it properly',
+    body: 'Cloud infrastructure on AWS, CI/CD, monitoring with Sentry and Grafana, and security audits and risk management.',
+  },
+];
 ---
 
-<Base>
-  <section class="hero wrap">
-    <div class="intro">
-      <p class="eyebrow">Technical leader &amp; senior software engineer</p>
-      <h1>Hi, I'm Liam.</h1>
-      <p class="lede">
-        I lead teams and build things with open source web technologies, mostly JavaScript and Node. This is where I
-        keep my CV and the occasional piece of writing.
-      </p>
+<Base overlayHeader>
+  <section class="hero">
+    <Image
+      class="hero-img"
+      src={neon}
+      alt=""
+      widths={[640, 1024, 1600, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero-text wrap">
+      <h1>Liam<br />Keaton</h1>
+      <p class="role">Technical leader &amp; senior software engineer</p>
+      <p class="lede">I lead engineering teams and build things with open source web technologies.</p>
       <div class="actions">
         <a class="btn primary" href={SITE.cv}>Read my CV</a>
         <a class="btn" href={SITE.github}>GitHub</a>
       </div>
     </div>
-    <figure class="photo">
-      <Image
-        src={neon}
-        alt="A wall crammed with glowing neon signs, including ones reading Camden, Fun Fair and Stop & Drink"
-        widths={[480, 800, 1200, 1600]}
-        sizes="(min-width: 64rem) 30rem, 100vw"
-        loading="eager"
-        fetchpriority="high"
-      />
-    </figure>
   </section>
 
-  <section class="wrap home-grid">
-    <div>
-      <div class="section-head">
-        <h2>Writing</h2>
-        <a href="/writing/">All posts →</a>
-      </div>
-      <PostList posts={tech} />
-    </div>
-    <div>
-      <div class="section-head">
-        <h2>Travels, 2017</h2>
-        <a href="/writing/topic/travel/">All {travel.length} →</a>
-      </div>
-      <p class="muted small">Thailand, Malaysia, Singapore, New Zealand and Japan.</p>
-      <ul class="pill-list">
-        {travel.slice().reverse().map((p) => <li><a class="chip" href={`/writing/${p.id}/`}>{p.data.title}</a></li>)}
-      </ul>
-    </div>
+  <section class="wrap work" aria-labelledby="work-h">
+    <h2 id="work-h">What I do</h2>
+    <ul>
+      {
+        work.map((w, i) => (
+          <li class={i % 2 ? 'cyan' : 'pink'}>
+            <h3>{w.title}</h3>
+            <p>{w.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap archive">
+    <p>
+      I wrote here from {first} to {last}, mostly about leading tech teams, plus a long trip from Bangkok to Tokyo.
+    </p>
+    <a href="/writing/">Browse the archive →</a>
   </section>
 </Base>
 
 <style>
   .hero {
+    position: relative;
+    min-height: min(100svh, 56rem);
     display: grid;
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
-    padding-block: clamp(2rem, 6vw, 5rem) clamp(3rem, 7vw, 6rem);
+    align-items: end;
+    isolation: isolate;
+    overflow: hidden;
   }
-  @media (min-width: 52rem) {
-    .hero { grid-template-columns: 1.1fr 1fr; }
-  }
-  .eyebrow {
-    color: var(--accent);
-    font-weight: 700;
-    font-size: var(--step--1);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  h1 { font-size: var(--step-3); margin-top: 0.4rem; letter-spacing: -0.035em; }
-  .lede { font-size: var(--step-1); color: var(--muted); margin-top: 1rem; max-width: 34rem; line-height: 1.5; }
-  .actions { display: flex; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; padding: 0.7rem 1.3rem; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    font-weight: 600; font-size: var(--step--1); text-decoration: none;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-  .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .photo img {
+  .hero-img {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 100%;
     object-fit: cover;
-    border-radius: var(--radius);
-    box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--accent) 60%, transparent);
+    object-position: 60% 40%;
+    z-index: -2;
   }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, var(--bg) 0%, rgb(11 10 16 / 0.85) 30%, rgb(11 10 16 / 0.2) 70%, rgb(11 10 16 / 0.55) 100%),
+      linear-gradient(to right, rgb(11 10 16 / 0.75), transparent 70%);
+  }
+  .hero-text { padding-block: 8rem clamp(3rem, 8vw, 6rem); }
+  h1 {
+    font-size: clamp(3.4rem, 1rem + 11vw, 9.5rem);
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    text-shadow: 0 0 40px rgb(255 61 139 / 0.45);
+  }
+  .role {
+    margin-top: 1.5rem;
+    color: var(--pink);
+    font-weight: 700;
+    font-size: var(--step-1);
+    text-shadow: 0 0 18px rgb(255 61 139 / 0.6);
+  }
+  .lede { margin-top: 0.5rem; max-width: 32rem; font-size: var(--step-1); line-height: 1.45; color: #e4dfea; }
+  .actions { display: flex; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap; }
 
-  .home-grid { display: grid; gap: 3.5rem; }
-  @media (min-width: 52rem) {
-    .home-grid { grid-template-columns: 1.4fr 1fr; gap: 4rem; }
+  .work { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 8vw, 5rem); }
+  .work h2 { font-size: var(--step-2); margin-bottom: 2rem; }
+  .work ul { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
+  @media (min-width: 48rem) {
+    .work ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  .section-head {
-    display: flex; justify-content: space-between; align-items: baseline;
-    border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; margin-bottom: 0.75rem;
+  .work li {
+    padding: 1.6rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--c);
+    box-shadow: 0 -10px 30px -18px var(--c);
   }
-  .section-head h2 { font-size: var(--step-1); }
-  .section-head a { font-size: var(--step--1); text-decoration: none; font-weight: 600; }
-  .small { font-size: var(--step--1); margin-bottom: 1rem; }
-  .pill-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .pill-list .chip { font-size: 0.85rem; padding: 0.35rem 0.85rem; }
-  .pill-list .chip:hover { background: var(--accent); color: var(--on-accent); }
+  .work li.pink { --c: var(--pink); }
+  .work li.cyan { --c: var(--cyan); }
+  .work h3 { font-size: var(--step-1); color: var(--c); }
+  .work p { margin-top: 0.6rem; color: var(--muted); }
+
+  .archive {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 2rem 4rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .archive p { max-width: 40rem; }
+  .archive a { font-weight: 700; text-decoration: none; white-space: nowrap; }
 </style>
